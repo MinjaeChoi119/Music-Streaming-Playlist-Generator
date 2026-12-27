@@ -8,6 +8,21 @@ Kivy app packaged for Android. Written in 2024 for an HCI course at Hanyang Univ
 | --- | --- | --- | --- | --- |
 | ![](image1.png) | ![](image2.png) | ![](image3.png) | ![](image4.png) | ![](image5.png) |
 
+## 2.0 (December 2026)
+
+People were still using the app two years later, so I went back through the survey answers and blog comments and updated it. The 2.0 code was written with AI (Claude) and is on the [`app-2.0`](https://github.com/MinjaeChoi119/Music-Streaming-Playlist-Generator/tree/app-2.0) branch. This branch keeps the 2024 version, and the rest of this README describes it.
+
+| Search | Pick songs | Playlist | Share |
+| --- | --- | --- | --- |
+| ![](docs/screens/search.png) | ![](docs/screens/songs.png) | ![](docs/screens/playlist.png) | ![](docs/screens/share.png) |
+
+- One share link and QR code, even when a song repeats
+- Song title search and album covers
+- Songs can be reordered or removed one at a time
+- is.gd instead of TinyURL, which now puts a waiting page in front of links made through its old API
+
+The new APK is in the [blog post](https://siemarbas.tistory.com/3).
+
 ## Why
 
 One-click links weren't new. Idol fandoms had been assembling playlists for the artists they supported and passing the links around for a while, and on the receiving end it works great: one tap and the queue is loaded. Building one is a fiddly manual process, and all of that lands on the person making it.
