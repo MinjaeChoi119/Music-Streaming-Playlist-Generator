@@ -1,0 +1,395 @@
+#:set INK (0.09, 0.13, 0.106, 1)
+#:set SUB (0.38, 0.44, 0.40, 1)
+#:set GREEN (0.122, 0.541, 0.298, 1)
+#:set SOFT (0.88, 0.905, 0.885, 1)
+#:set RED (0.78, 0.24, 0.22, 1)
+
+<FlatButton>:
+    size_hint_y: None
+    height: dp(52)
+    font_size: dp(17)
+    bold: True
+    color: 1, 1, 1, 1
+    canvas.before:
+        Color:
+            rgba: self.fill if self.state == 'normal' else [c * 0.85 for c in self.fill[:3]] + [1]
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+
+<IconButton@FlatButton>:
+    size_hint: None, None
+    size: dp(40), dp(40)
+    font_size: dp(20)
+    fill: SOFT
+    color: INK
+
+<OneLine@Label>:
+    color: INK
+    font_size: dp(16)
+    text_size: self.width, None
+    size_hint_y: None
+    height: dp(22)
+    shorten: True
+    shorten_from: 'right'
+    halign: 'left'
+    valign: 'middle'
+
+<Field@TextInput>:
+    multiline: False
+    size_hint_y: None
+    height: dp(52)
+    font_size: dp(17)
+    padding: dp(14), dp(15)
+    background_normal: ''
+    background_active: ''
+    background_color: 1, 1, 1, 1
+    foreground_color: INK
+    hint_text_color: SUB
+    cursor_color: GREEN
+
+<Header@BoxLayout>:
+    title: ''
+    detail: ''
+    size_hint_y: None
+    height: dp(64)
+    padding: dp(12), dp(10)
+    spacing: dp(12)
+    IconButton:
+        text: '<'
+        pos_hint: {'center_y': 0.5}
+        on_release: app.back()
+    BoxLayout:
+        orientation: 'vertical'
+        OneLine:
+            text: root.title
+            bold: True
+            font_size: dp(18)
+        OneLine:
+            text: root.detail
+            color: SUB
+            font_size: dp(13)
+            height: dp(20)
+
+<Card@BoxLayout>:
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+
+<PlaylistBar@AnchorLayout>:
+    size_hint_y: None
+    height: dp(76)
+    padding: dp(16), dp(12)
+    FlatButton:
+        text: '담은 곡 %d개 보기' % len(app.picked) if app.picked else '아직 담은 곡이 없어요'
+        fill: GREEN if app.picked else SOFT
+        color: (1, 1, 1, 1) if app.picked else SUB
+        disabled: not app.picked
+        disabled_color: SUB
+        on_release: app.root.current = 'playlist'
+
+<ArtistRow>:
+    padding: dp(12), dp(8)
+    spacing: dp(12)
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+    on_release: app.root.get_screen('search').open_artist(self.artist_id, self.name)
+    AsyncImage:
+        source: root.image
+        size_hint_x: None
+        width: dp(44)
+    OneLine:
+        text: root.name
+        pos_hint: {'center_y': 0.5}
+
+<SongRow>:
+    padding: dp(10), dp(8)
+    spacing: dp(12)
+    canvas.before:
+        Color:
+            rgba: (0.90, 0.955, 0.92, 1) if self.count else (1, 1, 1, 1)
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+    TapBox:
+        spacing: dp(12)
+        on_release: app.add(root.song)
+        AsyncImage:
+            source: root.cover
+            size_hint_x: None
+            width: dp(48)
+            opacity: 1 if root.cover else 0
+        BoxLayout:
+            orientation: 'vertical'
+            padding: 0, dp(2)
+            OneLine:
+                text: root.title
+                bold: True
+            OneLine:
+                text: root.detail
+                color: SUB
+                font_size: dp(13)
+    IconButton:
+        text: '-'
+        width: dp(40) if root.count else 0
+        pos_hint: {'center_y': 0.5}
+        opacity: 1 if root.count else 0
+        disabled: not root.count
+        on_release: app.remove_last(root.song['id'])
+    Label:
+        text: str(root.count) if root.count else ''
+        color: INK
+        bold: True
+        font_size: dp(16)
+        size_hint_x: None
+        width: dp(18) if root.count else 0
+    IconButton:
+        text: '+'
+        pos_hint: {'center_y': 0.5}
+        fill: GREEN
+        color: 1, 1, 1, 1
+        on_release: app.add(root.song)
+
+<PickedRow>:
+    padding: dp(12), dp(8)
+    spacing: dp(8)
+    canvas.before:
+        Color:
+            rgba: 1, 1, 1, 1
+        RoundedRectangle:
+            pos: self.pos
+            size: self.size
+            radius: [dp(12)]
+    Label:
+        text: str(root.index + 1)
+        color: SUB
+        font_size: dp(14)
+        size_hint_x: None
+        width: dp(28)
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 0, dp(2)
+        OneLine:
+            text: root.title
+            bold: True
+        OneLine:
+            text: root.detail
+            color: SUB
+            font_size: dp(13)
+    FlatButton:
+        text: '위로'
+        size_hint: None, None
+        size: dp(48), dp(40)
+        font_size: dp(14)
+        pos_hint: {'center_y': 0.5}
+        fill: SOFT
+        color: INK
+        opacity: 1 if root.index else 0
+        disabled: not root.index
+        on_release: app.move_up(root.index)
+    FlatButton:
+        text: '삭제'
+        size_hint: None, None
+        size: dp(48), dp(40)
+        font_size: dp(14)
+        pos_hint: {'center_y': 0.5}
+        fill: SOFT
+        color: RED
+        on_release: app.remove_at(root.index)
+
+<ConfirmView>:
+    size_hint: None, None
+    size: min(dp(320), root.parent.width - dp(40)) if root.parent else dp(320), dp(160)
+    background: ''
+    background_color: 0, 0, 0, 0
+    Card:
+        orientation: 'vertical'
+        padding: dp(16)
+        spacing: dp(12)
+        Label:
+            text: root.message
+            color: INK
+            font_size: dp(17)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(48)
+            spacing: dp(8)
+            FlatButton:
+                text: '취소'
+                height: dp(48)
+                fill: SOFT
+                color: INK
+                on_release: root.dismiss()
+            FlatButton:
+                text: '모두 지우기'
+                height: dp(48)
+                fill: RED
+                on_release: root.on_yes(); root.dismiss()
+
+<List@RecycleView>:
+    row_height: dp(68)
+    bar_width: dp(4)
+    RecycleBoxLayout:
+        default_size: None, root.row_height
+        default_size_hint: 1, None
+        size_hint_y: None
+        height: self.minimum_height
+        orientation: 'vertical'
+        spacing: dp(8)
+        padding: dp(16), dp(4)
+
+<SearchScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: self.minimum_height
+            padding: dp(16), dp(40), dp(16), dp(12)
+            spacing: dp(12)
+            OneLine:
+                text: '멜론 원클릭 링크 만들기'
+                font_size: dp(26)
+                bold: True
+                height: dp(36)
+            OneLine:
+                text: '곡을 고르면 링크 하나와 QR로 만들어 드려요.'
+                color: SUB
+            BoxLayout:
+                size_hint_y: None
+                height: dp(44)
+                spacing: dp(8)
+                FlatButton:
+                    text: '가수로 찾기'
+                    height: dp(44)
+                    fill: SOFT if root.by_title else INK
+                    color: INK if root.by_title else (1, 1, 1, 1)
+                    on_release: root.by_title = False
+                FlatButton:
+                    text: '곡명으로 찾기'
+                    height: dp(44)
+                    fill: INK if root.by_title else SOFT
+                    color: (1, 1, 1, 1) if root.by_title else INK
+                    on_release: root.by_title = True
+            Field:
+                id: query
+                hint_text: '곡명을 입력하세요' if root.by_title else '가수 이름을 입력하세요'
+                on_text_validate: root.search()
+            FlatButton:
+                text: '찾는 중' if root.busy else '검색'
+                on_release: root.search()
+            Label:
+                text: root.message
+                color: SUB
+                font_size: dp(15)
+                size_hint_y: None
+                text_size: self.width, None
+                height: max(dp(24), self.texture_size[1])
+        List:
+            id: artists
+            row_height: dp(60)
+            viewclass: 'ArtistRow'
+        PlaylistBar:
+
+<SongsScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        Header:
+            title: root.heading
+            detail: root.status
+        BoxLayout:
+            size_hint_y: None
+            height: dp(60)
+            padding: dp(16), 0, dp(16), dp(8)
+            Field:
+                id: filter
+                hint_text: '이 목록에서 곡이나 앨범 찾기'
+                on_text: root.refresh()
+        List:
+            id: rv
+            viewclass: 'SongRow'
+        PlaylistBar:
+
+<PlaylistScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(64)
+            padding: 0, 0, dp(16), 0
+            Header:
+                title: '담은 곡'
+                detail: '%d곡, 위에서부터 재생돼요' % len(app.picked)
+            FlatButton:
+                text: '모두 지우기'
+                size_hint: None, None
+                size: dp(96), dp(40)
+                font_size: dp(14)
+                pos_hint: {'center_y': 0.5}
+                fill: SOFT
+                color: RED
+                on_release: app.ask_clear()
+        List:
+            id: rv
+            viewclass: 'PickedRow'
+        AnchorLayout:
+            size_hint_y: None
+            height: dp(76)
+            padding: dp(16), dp(12)
+            FlatButton:
+                text: '원클릭 링크 만들기'
+                fill: GREEN if app.picked else SOFT
+                disabled: not app.picked
+                on_release: app.root.current = 'share'
+
+<ShareScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        Header:
+            title: '공유하기'
+            detail: '%d곡이 링크 하나에 들어 있어요' % root.total
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(16), dp(8)
+                spacing: dp(12)
+                Card:
+                    size_hint_y: None
+                    height: dp(292) if root.qr_texture else 0
+                    opacity: 1 if root.qr_texture else 0
+                    padding: dp(16)
+                    Image:
+                        texture: root.qr_texture
+                        fit_mode: 'contain'
+                OneLine:
+                    text: root.url
+                    color: SUB
+                    font_size: dp(13)
+                FlatButton:
+                    text: '링크 복사'
+                    on_release: root.copy()
+                FlatButton:
+                    text: '여기서 열어 보기'
+                    fill: SOFT
+                    color: INK
+                    on_release: root.open_here()
+                Label:
+                    text: root.notice or ('같은 곡이 반복돼서 안드로이드와 PC에서는 버튼이 %d개로 보여요.' % len(root.platforms['android']) if len(root.platforms['android']) > 1 else '')
+                    color: SUB
+                    font_size: dp(14)
+                    size_hint_y: None
+                    text_size: self.width, None
+                    height: max(dp(24), self.texture_size[1])

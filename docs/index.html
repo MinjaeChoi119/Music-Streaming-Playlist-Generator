@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>원클릭 스밍리스트</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f4f6f4; color: #17211b; font: 16px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  main { max-width: 440px; margin: 0 auto; padding: 40px 20px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  p { margin: 0; color: #55625a; }
+  .tabs { display: flex; gap: 6px; margin: 28px 0 16px; }
+  .tabs button { flex: 1; padding: 10px 0; border: 0; border-radius: 10px; background: #e3e8e4; color: #3d4a42; font: inherit; cursor: pointer; }
+  .tabs button[aria-pressed=true] { background: #17211b; color: #fff; }
+  .open { display: block; margin-bottom: 10px; padding: 16px; border-radius: 14px; background: #1f8a4c; color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
+  .open.done { background: #cfe5d7; color: #1b5c36; }
+  .note { margin-top: 16px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>원클릭 스밍리스트</h1>
+  <p id="count"></p>
+  <div class="tabs" id="tabs">
+    <button data-os="android">안드로이드</button><button data-os="ios">아이폰</button><button data-os="pc">PC</button>
+  </div>
+  <div id="links"></div>
+  <p class="note" id="note"></p>
+</main>
+<script>
+const MOBILE = "melonapp://play?menuid=0&ctype=1&cid=";
+const PC = "melonapp://play/?cType=1&menuId=1000002721&cList=";
+const $ = id => document.getElementById(id);
+
+function readSongs() {
+  const parts = location.hash.slice(1).split(".");
+  return parts.every(p => /^[0-9a-z]{1,8}$/.test(p)) ? parts.map(p => String(parseInt(p, 36))) : [];
+}
+function splitAtRepeats(ids) {
+  const parts = [];
+  for (const id of ids) {
+    if (!parts.length || parts[parts.length - 1].includes(id)) parts.push([]);
+    parts[parts.length - 1].push(id);
+  }
+  return parts;
+}
+function show(os) {
+  const ids = readSongs();
+  $("links").textContent = "";
+  $("tabs").hidden = !ids.length;
+  $("count").textContent = ids.length ? `${ids.length}곡이 담긴 플레이리스트예요.` : "링크에 곡 정보가 없어요. 링크를 끝까지 복사했는지 확인해 주세요.";
+  $("note").textContent = "";
+  if (!ids.length) return;
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.dataset.os === os);
+  const parts = os === "ios" ? [ids] : splitAtRepeats(ids);
+  parts.forEach((part, i) => {
+    const a = document.createElement("a");
+    a.className = "open";
+    a.href = (os === "pc" ? PC : MOBILE) + part.join(",");
+    a.textContent = parts.length > 1 ? `${i + 1}번 담기 (${part.length}곡)` : "멜론에서 열기";
+    a.onclick = () => a.classList.add("done");
+    $("links").append(a);
+  });
+  $("note").textContent = parts.length > 1
+    ? "같은 곡이 반복돼서 나뉘었어요. 1번부터 순서대로 눌러 주세요."
+    : "멜론 앱이 설치되어 있어야 열려요.";
+}
+const ua = navigator.userAgent;
+const mine = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : "pc";
+$("tabs").onclick = e => e.target.dataset.os && show(e.target.dataset.os);
+addEventListener("hashchange", () => show(mine));
+show(mine);
+</script>
+</body>
+</html>

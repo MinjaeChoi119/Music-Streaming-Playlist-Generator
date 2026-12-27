@@ -1,12 +1,12 @@
 # OneClick
 
-Melon playlist to a single link. Search an artist, tap the songs you want, and the app hands you a `melonapp://` link that loads the whole queue into Melon.
+Melon playlist to a single link. Search an artist, tap the songs you want, and the app hands you one link and a QR code that load the whole queue into Melon.
 
 Kivy app packaged for Android. Written in 2024 for an HCI course at Hanyang University.
 
-| Search | Pick songs | Playlist | Links | Shortened |
-| --- | --- | --- | --- | --- |
-| ![](image1.png) | ![](image2.png) | ![](image3.png) | ![](image4.png) | ![](image5.png) |
+| Search | Pick songs | Playlist | Share |
+| --- | --- | --- | --- |
+| ![](docs/screens/search.png) | ![](docs/screens/songs.png) | ![](docs/screens/playlist.png) | ![](docs/screens/share.png) |
 
 ## Why
 
@@ -16,29 +16,33 @@ So the user here isn't whoever clicks the link. It's whoever makes it.
 
 ## What it does
 
-Search by artist name. The app hits Melon's search endpoint (`search/keyword/index.json`), takes the artist ID off the first result, then walks that artist's discography 50 songs at a time through `artist/songPaging.htm`, scraping the title, the album, and the song ID out of each row's `playSong('<artistId>',<songId>)` handler.
+Search by artist name or song title. An artist's songs come from Melon's `artist/songPaging.htm`, 50 at a time, and each table row gives the title, artist, album and song ID. Album covers come from `artist/albumPaging.htm`. Songs Melon has disabled are left out.
 
-Tap songs to queue them up. The playlist screen shows the current selection and can clear it. Press OneClick and you get the links.
+Tap a song to add it, tap again to repeat it, and use `-` to take one back. The playlist screen can move or delete single songs.
 
 ### Links
 
-They're `melonapp://` deep links, and the scheme differs by platform, so the app emits three sets: Android, iOS, PC.
+Melon opens playlists through `melonapp://` links, and the scheme differs between mobile and PC. The Android and PC players also drop a song that repeats within one link, so the list is split at every repeat and opened in order. iOS takes everything at once.
 
-Duplicates are the awkward case. The Android Melon player won't take the same song twice from a single link, so the selection gets split at every repeat: each run of unique songs becomes its own link, numbered in play order, and you open them in sequence. Android and PC are segmented that way. iOS takes the whole selection in one URL.
+The app shares one web link instead. It opens `docs/index.html`, which detects the device and shows the right button, or numbered buttons when the list had to be split. The song IDs sit after the `#`, so they are not sent to the page's server. The link is shortened with is.gd, and the long link is used if that fails.
 
-Every link on the URL screen is a button that opens Melon directly. There's also a shortener pass that runs all of them through TinyURL and drops the result into one popup with a copy-all button, which is what you actually paste when you hand the playlist to someone.
+## Changes in 2.0
 
-Artist lookup, song paging and shortening each run on a worker thread with a callback, so the UI stays responsive while Melon is being paged. The `사용법` button in the corner opens the five screens above as an in-app walkthrough.
+- TinyURL now puts a waiting page in front of links made through its old API. Replaced with is.gd.
+- Making a second playlist could show a short link from the first one. Fixed.
+- Songs load in the background. The app used to freeze while a long discography was loading.
+- Album names no longer shift when Melon has disabled a song in the list.
+- From survey answers and blog comments: song title search, album covers, removing a single song, one QR code for lists with repeats.
 
 ## Files
 
 | File | What's in it |
 | --- | --- |
-| `main.py` | The Kivy app: screens, selectable track list, segmentation, link generation, shortening, clipboard |
-| `melon_extract_artist_id.py` | Artist name to artist ID |
-| `melon_extract_song_info_with_artist_id.py` | Pages an artist's songs, pulling titles, song IDs and album names |
-| `OneClick-1.2.apk` | Release build, arm64-v8a and armeabi-v7a |
-| `image1.png`–`image5.png` | The in-app walkthrough |
+| `main.py`, `ui.kv` | The Kivy app and its layout |
+| `melon.py` | Artist, song and cover lookup |
+| `links.py` | Splitting, Melon links, share link, shortening |
+| `docs/index.html` | The page the share link opens |
+| `tests/` | Tests for parsing, splitting and shortening |
 
 ## User study
 
@@ -71,11 +75,9 @@ Two conclusions came out of it: usability improved, and there was demand for ext
 
 ## Running it
 
-Install `OneClick-1.2.apk` on an Android device, or run it on the desktop:
-
 ```bash
-pip install kivy requests beautifulsoup4
+pip install kivy requests beautifulsoup4 segno
 python main.py
 ```
 
-One thing is missing from the repo. The UI hardcodes a Korean font at `./nanayang.ttf`, which isn't committed here, so drop any Korean-capable TTF in beside `main.py` under that name. Comments in `main.py` are in Korean.
+`buildozer android debug` builds the APK. Comments in `main.py` are in Korean. The font is [Pretendard](https://github.com/orioncactus/pretendard) (OFL).
