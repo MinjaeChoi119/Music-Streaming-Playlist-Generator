@@ -1,3 +1,5 @@
+import json
+import os
 import threading
 import webbrowser
 
@@ -119,7 +121,7 @@ class SearchScreen(Screen):
     @mainthread
     def _show_songs(self, query, songs):
         self.manager.get_screen("songs").show(query, songs)
-        self.manager.current = "songs"
+        App.get_running_app().open_screen("songs")
 
     @mainthread
     def _show_artists(self, artists):
@@ -131,7 +133,7 @@ class SearchScreen(Screen):
 
     def open_artist(self, artist_id, name):
         self.manager.get_screen("songs").load_artist(artist_id, name)
-        self.manager.current = "songs"
+        App.get_running_app().open_screen("songs")
 
 
 class SongsScreen(Screen):
@@ -283,8 +285,10 @@ class ShareScreen(Screen):
 class OneClickApp(App):
     title = "OneClick"
     picked = ListProperty()
+    last_back = -10
 
     def build(self):
+        self.history = []
         Window.clearcolor = (0.957, 0.965, 0.957, 1)
         Window.softinput_mode = "below_target"
         Window.bind(on_keyboard=self.on_key)
@@ -293,7 +297,10 @@ class OneClickApp(App):
         for screen in (SearchScreen(name="search"), SongsScreen(name="songs"),
                        PlaylistScreen(name="playlist"), ShareScreen(name="share")):
             sm.add_widget(screen)
+        self.load_picked()
         self.bind(picked=lambda *_: Clock.schedule_once(self.refresh, 0))
+        self.bind(picked=self.save_picked)
+        Clock.schedule_once(self.refresh, 0)
         return sm
 
     def refresh(self, *_):
@@ -328,19 +335,44 @@ class OneClickApp(App):
         if self.picked:
             ConfirmView(message="담은 곡을 모두 지울까요?", on_yes=lambda: setattr(self, "picked", [])).open()
 
+    def open_screen(self, name):
+        """화면을 열고, 뒤로 가기로 돌아올 수 있게 지나온 화면을 기억합니다."""
+        if name != self.root.current:
+            self.history.append(self.root.current)
+            self.root.current = name
+
     def back(self):
-        order = {"songs": "search", "playlist": "songs", "share": "playlist"}
-        if self.root.current not in order:
+        if not self.history:
             return False
-        target = order[self.root.current]
-        if target == "songs" and not self.root.get_screen("songs").songs:
-            target = "search"
-        self.root.current = target
+        self.root.current = self.history.pop()
         return True
 
     def on_key(self, _window, key, *_):
-        # 안드로이드 뒤로 가기 버튼
-        return self.back() if key == 27 else False
+        # 안드로이드 뒤로 가기 버튼. 첫 화면에서는 두 번 눌러야 꺼집니다.
+        if key != 27:
+            return False
+        if self.back():
+            return True
+        now = Clock.get_time()
+        if now - self.last_back < 2:
+            return False
+        self.last_back = now
+        self.root.get_screen("search").message = "한 번 더 누르면 앱이 꺼져요"
+        return True
+
+    def saved_path(self):
+        return os.path.join(self.user_data_dir, "picked.json")
+
+    def load_picked(self):
+        try:
+            with open(self.saved_path(), encoding="utf-8") as f:
+                self.picked = json.load(f)
+        except (OSError, ValueError):
+            self.picked = []
+
+    def save_picked(self, *_):
+        with open(self.saved_path(), "w", encoding="utf-8") as f:
+            json.dump(list(self.picked), f, ensure_ascii=False)
 
 
 if __name__ == "__main__":

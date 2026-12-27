@@ -92,7 +92,7 @@
         color: (1, 1, 1, 1) if app.picked else SUB
         disabled: not app.picked
         disabled_color: SUB
-        on_release: app.root.current = 'playlist'
+        on_release: app.open_screen('playlist')
 
 <ArtistRow>:
     padding: dp(12), dp(8)
@@ -434,7 +434,7 @@
                 text: '원클릭 링크 만들기'
                 fill: GREEN if app.picked else SOFT
                 disabled: not app.picked
-                on_release: app.root.current = 'share'
+                on_release: app.open_screen('share')
 
 <ShareScreen>:
     BoxLayout:
