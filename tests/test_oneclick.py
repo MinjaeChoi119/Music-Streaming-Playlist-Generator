@@ -66,6 +66,10 @@ def test_links_split_only_at_repeats():
     assert [u.split("cid=")[1] for u in made["ios"]] == ["1,2,1,3,3"]
 
 
+def test_platform_share_link_keeps_the_songs():
+    assert links.share_link(["35", "36"], "pc").endswith("#pc/z.10")
+
+
 def test_share_page_reads_what_the_app_writes():
     ids = ["603052339", "3053259", "603052339"]
     codes = links.share_link(ids).split("#")[1].split(".")

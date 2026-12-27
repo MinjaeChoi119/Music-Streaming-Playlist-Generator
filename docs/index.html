@@ -35,7 +35,7 @@ const PC = "melonapp://play/?cType=1&menuId=1000002721&cList=";
 const $ = id => document.getElementById(id);
 
 function readSongs() {
-  const parts = location.hash.slice(1).split(".");
+  const parts = location.hash.slice(1).split("/").pop().split(".");
   return parts.every(p => /^[0-9a-z]{1,8}$/.test(p)) ? parts.map(p => String(parseInt(p, 36))) : [];
 }
 function splitAtRepeats(ids) {
@@ -70,8 +70,9 @@ function show(os) {
 const ua = navigator.userAgent;
 const mine = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : "pc";
 $("tabs").onclick = e => e.target.dataset.os && show(e.target.dataset.os);
-addEventListener("hashchange", () => show(mine));
-show(mine);
+const start = () => show((location.hash.match(/^#(android|ios|pc)\//) || [, mine])[1]);
+addEventListener("hashchange", start);
+start();
 </script>
 </body>
 </html>

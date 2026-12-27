@@ -34,9 +34,13 @@ def _base36(number):
     return out or "0"
 
 
-def share_link(song_ids):
-    """One web link for the whole playlist. The songs travel after '#', so no server sees them."""
-    return SHARE_PAGE + "#" + ".".join(_base36(int(s)) for s in song_ids)
+def share_link(song_ids, platform=None):
+    """One web link for the whole playlist. The songs travel after '#', so no server sees them.
+
+    With a platform the page opens on that platform's buttons instead of detecting the device.
+    """
+    prefix = platform + "/" if platform else ""
+    return SHARE_PAGE + "#" + prefix + ".".join(_base36(int(s)) for s in song_ids)
 
 
 def shorten(url):

@@ -1,3 +1,4 @@
+#:import Factory kivy.factory.Factory
 #:set INK (0.09, 0.13, 0.106, 1)
 #:set SUB (0.38, 0.44, 0.40, 1)
 #:set GREEN (0.122, 0.541, 0.298, 1)
@@ -208,6 +209,77 @@
         color: RED
         on_release: app.remove_at(root.index)
 
+<OpenButton>:
+    height: dp(46)
+    font_size: dp(15)
+    fill: SOFT
+    color: INK
+
+<Paragraph@Label>:
+    color: INK
+    font_size: dp(16)
+    line_height: 1.25
+    text_size: self.width, None
+    size_hint_y: None
+    height: self.texture_size[1]
+
+<GuideView>:
+    size_hint: 0.92, None
+    height: guide.height
+    background: ''
+    background_color: 0, 0, 0, 0
+    Card:
+        id: guide
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(20)
+        spacing: dp(14)
+        Paragraph:
+            text: '사용법'
+            bold: True
+            font_size: dp(20)
+        Paragraph:
+            text: '1. 가수 이름이나 곡명으로 검색하세요.'
+        Paragraph:
+            text: '2. 넣을 곡을 누르세요. 여러 번 누르면 그만큼 반복해서 들어가고, - 버튼으로 뺄 수 있어요. 다른 가수의 곡은 뒤로 가서 다시 검색하세요.'
+        Paragraph:
+            text: '3. "담은 곡 보기"에서 순서를 바꾸거나 지우세요.'
+        Paragraph:
+            text: '4. "원클릭 링크 만들기"를 누르고 링크나 QR을 공유하세요.'
+        FlatButton:
+            text: '닫기'
+            on_release: root.dismiss()
+
+<LinksView>:
+    size_hint: 0.92, None
+    height: box.height
+    background: ''
+    background_color: 0, 0, 0, 0
+    Card:
+        id: box
+        orientation: 'vertical'
+        size_hint_y: None
+        height: self.minimum_height
+        padding: dp(20)
+        spacing: dp(14)
+        Paragraph:
+            text: '기기별 링크'
+            bold: True
+            font_size: dp(20)
+        Paragraph:
+            text: root.text
+        FlatButton:
+            text: '복사했어요' if root.copied else '모두 복사'
+            fill: GREEN if root.ready else SOFT
+            disabled: not root.ready
+            on_release: root.copy()
+        FlatButton:
+            text: '닫기'
+            fill: SOFT
+            color: INK
+            on_release: root.dismiss()
+
 <ConfirmView>:
     size_hint: None, None
     size: min(dp(320), root.parent.width - dp(40)) if root.parent else dp(320), dp(160)
@@ -258,11 +330,22 @@
             height: self.minimum_height
             padding: dp(16), dp(40), dp(16), dp(12)
             spacing: dp(12)
-            OneLine:
-                text: '멜론 원클릭 링크 만들기'
-                font_size: dp(26)
-                bold: True
-                height: dp(36)
+            BoxLayout:
+                size_hint_y: None
+                height: dp(40)
+                OneLine:
+                    text: '멜론 원클릭 링크 만들기'
+                    font_size: dp(26)
+                    bold: True
+                    height: dp(40)
+                FlatButton:
+                    text: '사용법'
+                    size_hint: None, None
+                    size: dp(64), dp(40)
+                    font_size: dp(14)
+                    fill: SOFT
+                    color: INK
+                    on_release: Factory.GuideView().open()
             OneLine:
                 text: '곡을 고르면 링크 하나와 QR로 만들어 드려요.'
                 color: SUB
@@ -382,10 +465,10 @@
                     text: '링크 복사'
                     on_release: root.copy()
                 FlatButton:
-                    text: '여기서 열어 보기'
+                    text: '기기별 링크 모두 복사'
                     fill: SOFT
                     color: INK
-                    on_release: root.open_here()
+                    on_release: root.show_platform_links()
                 Label:
                     text: root.notice or ('같은 곡이 반복돼서 안드로이드와 PC에서는 버튼이 %d개로 보여요.' % len(root.platforms['android']) if len(root.platforms['android']) > 1 else '')
                     color: SUB
@@ -393,3 +476,12 @@
                     size_hint_y: None
                     text_size: self.width, None
                     height: max(dp(24), self.texture_size[1])
+                OneLine:
+                    text: '앱에서 바로 열기'
+                    bold: True
+                BoxLayout:
+                    id: open_buttons
+                    orientation: 'vertical'
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: dp(8)

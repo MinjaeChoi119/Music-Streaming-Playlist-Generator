@@ -24,12 +24,19 @@ import melon
 LabelBase.register("Roboto", "assets/Pretendard-Regular.ttf", fn_bold="assets/Pretendard-Bold.ttf")
 
 
+PLATFORMS = {"android": "안드로이드", "ios": "아이폰", "pc": "PC"}
+
+
 class TapBox(ButtonBehavior, BoxLayout):
     pass
 
 
 class FlatButton(ButtonBehavior, Label):
     fill = ListProperty([0.122, 0.541, 0.298, 1])
+
+
+class OpenButton(FlatButton):
+    pass
 
 
 class ArtistRow(TapBox):
@@ -55,6 +62,20 @@ class PickedRow(BoxLayout):
 class ConfirmView(ModalView):
     message = StringProperty()
     on_yes = ObjectProperty()
+
+
+class GuideView(ModalView):
+    pass
+
+
+class LinksView(ModalView):
+    text = StringProperty("링크를 만드는 중이에요")
+    ready = BooleanProperty(False)
+    copied = BooleanProperty(False)
+
+    def copy(self):
+        Clipboard.copy(self.text)
+        self.copied = True
 
 
 class SearchScreen(Screen):
@@ -199,6 +220,7 @@ class ShareScreen(Screen):
         self.total = len(ids)
         self.platforms = links.melon_links(ids)
         self.show_link(links.share_link(ids))
+        self.show_open_buttons()
         threading.Thread(target=self._shorten, args=(self.url,), daemon=True).start()
 
     def _shorten(self, long_url):
@@ -214,6 +236,30 @@ class ShareScreen(Screen):
     def show_link(self, url):
         self.url, self.notice = url, ""
         self.qr_texture = self.make_qr(url)
+
+    def show_open_buttons(self):
+        box = self.ids.open_buttons
+        box.clear_widgets()
+        for platform, name in PLATFORMS.items():
+            urls = self.platforms[platform]
+            for i, url in enumerate(urls, start=1):
+                button = OpenButton(text=f"{name} {i}번 열기" if len(urls) > 1 else f"{name} 링크 열기")
+                button.bind(on_release=lambda _, url=url: webbrowser.open(url))
+                box.add_widget(button)
+
+    def show_platform_links(self):
+        ids = [s["id"] for s in App.get_running_app().picked]
+        view = LinksView()
+        view.open()
+        threading.Thread(target=self._platform_links, args=(view, ids), daemon=True).start()
+
+    def _platform_links(self, view, ids):
+        lines = [f"{name}: {links.shorten(links.share_link(ids, platform))}" for platform, name in PLATFORMS.items()]
+        self._fill_links(view, "\n\n".join(lines))
+
+    @mainthread
+    def _fill_links(self, view, text):
+        view.text, view.ready = text, True
 
     def make_qr(self, text):
         try:
@@ -232,9 +278,6 @@ class ShareScreen(Screen):
     def copy(self):
         Clipboard.copy(self.url)
         self.notice = "링크를 복사했어요."
-
-    def open_here(self):
-        webbrowser.open(self.url)
 
 
 class OneClickApp(App):

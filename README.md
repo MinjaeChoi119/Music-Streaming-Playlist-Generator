@@ -24,7 +24,7 @@ Tap a song to add it, tap again to repeat it, and use `-` to take one back. The 
 
 Melon opens playlists through `melonapp://` links, and the scheme differs between mobile and PC. The Android and PC players also drop a song that repeats within one link, so the list is split at every repeat and opened in order. iOS takes everything at once.
 
-The app shares one web link instead. It opens `docs/index.html`, which detects the device and shows the right button, or numbered buttons when the list had to be split. The song IDs sit after the `#`, so they are not sent to the page's server. The link is shortened with is.gd, and the long link is used if that fails.
+The app shares one web link instead. It opens `docs/index.html`, which detects the device and shows the right button, or numbered buttons when the list had to be split. The song IDs sit after the `#`, so they are not sent to the page's server. The link is shortened with is.gd, and the long link is used if that fails. Separate Android, iOS and PC links can be copied together, and every Melon link can also be opened from the app.
 
 ## Changes in 2.0
 
