@@ -168,32 +168,61 @@
         color: 1, 1, 1, 1
         on_release: app.add(root.song)
 
+<TextLine@Label>:
+    color: INK
+    size_hint: None, None
+    size: self.texture_size[0], dp(22)
+
 <PickedRow>:
     padding: dp(12), dp(8)
     spacing: dp(8)
     canvas.before:
         Color:
-            rgba: 1, 1, 1, 1
+            rgba: (0.90, 0.955, 0.92, 1) if self.dragging else (1, 1, 1, 1)
         RoundedRectangle:
             pos: self.pos
             size: self.size
             radius: [dp(12)]
+    Widget:
+        size_hint_x: None
+        width: dp(18)
+        canvas:
+            Color:
+                rgba: SUB
+            Rectangle:
+                pos: self.x, self.center_y + dp(4)
+                size: self.width, dp(2)
+            Rectangle:
+                pos: self.x, self.center_y - dp(1)
+                size: self.width, dp(2)
+            Rectangle:
+                pos: self.x, self.center_y - dp(6)
+                size: self.width, dp(2)
     Label:
         text: str(root.index + 1)
         color: SUB
         font_size: dp(14)
         size_hint_x: None
-        width: dp(28)
-    BoxLayout:
-        orientation: 'vertical'
-        padding: 0, dp(2)
-        OneLine:
-            text: root.title
-            bold: True
-        OneLine:
-            text: root.detail
-            color: SUB
-            font_size: dp(13)
+        width: dp(24)
+    StencilView:
+        id: window
+        BoxLayout:
+            id: words
+            orientation: 'vertical'
+            size_hint: None, None
+            size: max(title.width, detail.width), window.height
+            pos: window.x - root.text_shift, window.y
+            padding: 0, dp(4)
+            TextLine:
+                id: title
+                text: root.title
+                bold: True
+                font_size: dp(16)
+            TextLine:
+                id: detail
+                text: root.detail
+                color: SUB
+                font_size: dp(13)
     FlatButton:
         text: '위로'
         size_hint: None, None
@@ -204,7 +233,7 @@
         color: INK
         opacity: 1 if root.index else 0
         disabled: not root.index
-        on_release: app.move_up(root.index)
+        on_release: app.move(root.index, root.index - 1)
     FlatButton:
         text: '삭제'
         size_hint: None, None
@@ -315,6 +344,19 @@
                 fill: RED
                 on_release: root.on_yes(); root.dismiss()
 
+<PickedList>:
+    row_height: dp(68)
+    viewclass: 'PickedRow'
+    on_dragged: app.root and app.root.get_screen('playlist').refresh()
+    RecycleBoxLayout:
+        default_size: None, root.row_height
+        default_size_hint: 1, None
+        size_hint_y: None
+        height: self.minimum_height
+        orientation: 'vertical'
+        spacing: dp(8)
+        padding: dp(16), dp(4)
+
 <List@RecycleView>:
     row_height: dp(68)
     bar_width: dp(4)
@@ -419,7 +461,7 @@
             padding: 0, 0, dp(16), 0
             Header:
                 title: '담은 곡'
-                detail: '%d곡, 위에서부터 재생돼요' % len(app.picked)
+                detail: '%d곡, 왼쪽 손잡이를 끌어 순서 변경' % len(app.picked)
             FlatButton:
                 text: '모두 지우기'
                 size_hint: None, None
@@ -429,9 +471,8 @@
                 fill: SOFT
                 color: RED
                 on_release: app.ask_clear()
-        List:
+        PickedList:
             id: rv
-            viewclass: 'PickedRow'
         AnchorLayout:
             size_hint_y: None
             height: dp(76)

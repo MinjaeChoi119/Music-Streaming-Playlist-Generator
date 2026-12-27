@@ -11,12 +11,14 @@ from kivy.core.text import LabelBase
 from kivy.core.window import Window
 from kivy.graphics.texture import Texture
 from kivy.lang import Builder
+from kivy.metrics import dp
 from kivy.properties import (BooleanProperty, DictProperty, ListProperty, NumericProperty,
                              ObjectProperty, StringProperty)
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from kivy.uix.modalview import ModalView
+from kivy.uix.recycleview import RecycleView
 from kivy.uix.screenmanager import NoTransition, Screen, ScreenManager
 
 import links
@@ -59,6 +61,99 @@ class PickedRow(BoxLayout):
     index = NumericProperty(0)
     title = StringProperty()
     detail = StringProperty()
+    dragging = BooleanProperty(False)
+    text_shift = NumericProperty(0)
+
+    def on_title(self, *_):
+        # 줄은 재사용되므로 다른 곡이 들어오면 제목을 처음 위치로 돌립니다.
+        self.text_shift = 0
+
+    def slide_text(self, dx):
+        hidden = max(0, self.ids.words.width - self.ids.window.width)
+        self.text_shift = max(0, min(hidden, self.text_shift - dx))
+
+
+class PickedList(RecycleView):
+    """왼쪽 손잡이를 끌면 순서가 바뀌고, 글씨를 옆으로 밀면 긴 제목이 보이는 목록입니다."""
+    dragged = NumericProperty(-1)
+    row_height = NumericProperty(0)
+    # 목록을 넘길 때도 ScrollView 가 터치를 잡으므로, 순서를 바꾸는 터치는 따로 기억합니다.
+    drag_touch = None
+    drag_y = 0
+
+    def index_at(self, y):
+        layout = self.children[0]
+        _, y = self.to_local(0, y)
+        step = self.row_height + layout.spacing
+        index = int((layout.top - layout.padding[1] - y) // step)
+        return max(0, min(index, len(self.data) - 1))
+
+    def row_at(self, touch):
+        for row in self.children[0].children:
+            if row.collide_point(*self.to_local(*touch.pos)):
+                return row
+
+    def on_touch_down(self, touch):
+        if self.drag_touch:
+            return True
+        on_handle = self.x + dp(16) <= touch.x <= self.x + dp(76)
+        if self.collide_point(*touch.pos) and on_handle and self.data and not touch.is_mouse_scrolling:
+            row = self.row_at(touch)
+            if row:
+                touch.grab(self)
+                self.drag_touch = touch
+                self.dragged, self.drag_y = row.index, touch.y
+                self.scroller = Clock.schedule_interval(self.scroll_at_edge, 1 / 60)
+                return True
+        if self.collide_point(*touch.pos) and not touch.is_mouse_scrolling:
+            touch.ud["text_row"] = self.row_at(touch)
+        return super().on_touch_down(touch)
+
+    def on_touch_move(self, touch):
+        if touch is self.drag_touch:
+            self.drag_y = touch.y
+            self.move_dragged()
+            return True
+        row = touch.ud.get("text_row")
+        if row and touch.ud.get("sliding"):
+            if touch.grab_current is None:
+                row.slide_text(touch.dx)
+            return True
+        if row and touch.grab_current is None:
+            across, along = abs(touch.x - touch.ox), abs(touch.y - touch.oy)
+            if max(across, along) > dp(8):
+                if across > along:
+                    touch.ud["sliding"] = True
+                    row.slide_text(touch.x - touch.ox)
+                    return True
+                touch.ud["text_row"] = None
+        return super().on_touch_move(touch)
+
+    def on_touch_up(self, touch):
+        if touch is self.drag_touch:
+            touch.ungrab(self)
+            self.drag_touch = None
+            self.scroller.cancel()
+            self.dragged = -1
+            return True
+        return super().on_touch_up(touch)
+
+    def move_dragged(self):
+        target = self.index_at(self.drag_y)
+        if target != self.dragged:
+            App.get_running_app().move(self.dragged, target)
+            self.dragged = target
+
+    def scroll_at_edge(self, dt):
+        # 끌고 있는 손가락이 위아래 끝에 있으면 목록을 넘깁니다.
+        hidden = self.children[0].height - self.height
+        if hidden <= 0:
+            return
+        edge = dp(56)
+        way = 1 if self.drag_y > self.top - edge else -1 if self.drag_y < self.y + edge else 0
+        if way:
+            self.scroll_y = max(0, min(1, self.scroll_y + way * dp(480) * dt / hidden))
+            self.move_dragged()
 
 
 class ConfirmView(ModalView):
@@ -211,7 +306,9 @@ class SongsScreen(Screen):
 
 class PlaylistScreen(Screen):
     def refresh(self, *_):
-        self.ids.rv.data = [{"index": i, "title": s["title"], "detail": f"{s['artist']} · {s['album']}"}
+        dragged = self.ids.rv.dragged
+        self.ids.rv.data = [{"index": i, "title": s["title"], "detail": f"{s['artist']} · {s['album']}",
+                             "dragging": i == dragged}
                             for i, s in enumerate(App.get_running_app().picked)]
 
 
@@ -330,11 +427,10 @@ class OneClickApp(App):
     def remove_at(self, index):
         del self.picked[index]
 
-    def move_up(self, index):
-        if index > 0:
-            songs = list(self.picked)
-            songs[index - 1], songs[index] = songs[index], songs[index - 1]
-            self.picked = songs
+    def move(self, index, target):
+        songs = list(self.picked)
+        songs.insert(target, songs.pop(index))
+        self.picked = songs
 
     def ask_clear(self):
         if self.picked:

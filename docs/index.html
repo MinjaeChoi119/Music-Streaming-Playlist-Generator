@@ -32,7 +32,6 @@
 <script>
 const MOBILE = "melonapp://play?menuid=0&ctype=1&cid=";
 const PC = "melonapp://play/?cType=1&menuId=1000002721&cList=";
-const COUNTER = "siemarbas";  // GoatCounter account. Empty means nothing is counted.
 const $ = id => document.getElementById(id);
 
 function readSongs() {
@@ -61,25 +60,15 @@ function show(os) {
     a.className = "open";
     a.href = (os === "pc" ? PC : MOBILE) + part.join(",");
     a.textContent = parts.length > 1 ? `${i + 1}번 담기 (${part.length}곡)` : "멜론에서 열기";
-    a.onclick = () => { a.classList.add("done"); count("open-" + os, true); };
+    a.onclick = () => {
+      a.classList.add("done");
+      window.goatcounter?.count?.({ path: "open-" + os, title: "멜론 열기 버튼", event: true });
+    };
     $("links").append(a);
   });
   $("note").textContent = parts.length > 1
     ? "같은 곡이 반복돼서 나뉘었어요. 1번부터 순서대로 눌러 주세요."
     : "멜론 앱이 설치되어 있어야 열려요.";
-}
-// Only the page or button name is sent, never the songs after '#'.
-function count(path, event) {
-  if (window.goatcounter && goatcounter.count) goatcounter.count({ path, title: path, event });
-}
-if (COUNTER) {
-  window.goatcounter = { no_onload: true };
-  const s = document.createElement("script");
-  s.async = true;
-  s.src = "https://gc.zgo.at/count.js";
-  s.dataset.goatcounter = `https://${COUNTER}.goatcounter.com/count`;
-  s.onload = () => count("share-page", false);
-  document.head.append(s);
 }
 const ua = navigator.userAgent;
 const mine = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : "pc";
@@ -88,5 +77,6 @@ const start = () => show((location.hash.match(/^#(android|ios|pc)\//) || [, mine
 addEventListener("hashchange", start);
 start();
 </script>
+<script data-goatcounter="https://siemarbas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>

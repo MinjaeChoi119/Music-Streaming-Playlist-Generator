@@ -18,13 +18,13 @@ So the user here isn't whoever clicks the link. It's whoever makes it.
 
 Search by artist name or song title. An artist's songs come from Melon's `artist/songPaging.htm`, 50 at a time, and each table row gives the title, artist, album and song ID. Album covers come from `artist/albumPaging.htm`. Songs Melon has disabled are left out.
 
-Tap a song to add it, tap again to repeat it, and use `-` to take one back. The playlist screen can move or delete single songs.
+Tap a song to add it, tap again to repeat it, and use `-` to take one back. On the playlist screen, drag the handle to reorder songs, slide a long title sideways to read the rest, or delete single songs.
 
 ### Links
 
 Melon opens playlists through `melonapp://` links, and the scheme differs between mobile and PC. The Android and PC players also drop a song that repeats within one link, so the list is split at every repeat and opened in order. iOS takes everything at once.
 
-The app shares one web link instead. It opens `docs/index.html`, which detects the device and shows the right button, or numbered buttons when the list had to be split. The song IDs sit after the `#`, so they are not sent to the page's server. The link is shortened with is.gd, and the long link is used if that fails. Separate Android, iOS and PC links can be copied together, and every Melon link can also be opened from the app.
+The app shares one web link instead. It opens `docs/index.html`, which detects the device and shows the right button, or numbered buttons when the list had to be split. The song IDs sit after the `#`, so they are not sent to the page's server. GoatCounter counts page opens and button taps. The link is shortened with is.gd, and the long link is used if that fails. Separate Android, iOS and PC links can be copied together, and every Melon link can also be opened from the app.
 
 ## Changes in 2.0
 
