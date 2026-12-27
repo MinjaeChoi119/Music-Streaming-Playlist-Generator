@@ -13,7 +13,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y autoconf automake libtool libtool-bin pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev zip unzip openjdk-17-jdk
       - run: pip install buildozer "cython<3" requests beautifulsoup4 segno pytest
       - run: python -m pytest -q tests
+      # Buildozer's own sdkmanager is too old for current packages, so use the runner's SDK.
+      - run: |
+          mkdir -p ~/.buildozer/android/platform "$ANDROID_HOME/tools/bin"
+          ln -sfn "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
       - run: buildozer android debug
-        env: { JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64 }
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+          APP_ANDROID_SKIP_UPDATE: "True"
       - uses: actions/upload-artifact@v4
         with: { name: OneClick, path: bin/*.apk }
