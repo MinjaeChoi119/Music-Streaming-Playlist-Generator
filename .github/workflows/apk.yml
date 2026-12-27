@@ -11,13 +11,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get update && sudo apt-get install -y autoconf automake libtool libtool-bin pkg-config zlib1g-dev libncurses-dev cmake libffi-dev libssl-dev zip unzip openjdk-17-jdk
-      - run: pip install buildozer "cython<3" requests beautifulsoup4 segno pytest
+      - run: pip install buildozer==1.5.0 "cython<3" setuptools requests beautifulsoup4 segno pytest
       - run: python -m pytest -q tests
       # Buildozer's own sdkmanager is too old for current packages, so use the runner's SDK.
       - run: |
           mkdir -p ~/.buildozer/android/platform "$ANDROID_HOME/tools/bin"
           ln -sfn "$ANDROID_HOME" ~/.buildozer/android/platform/android-sdk
-          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "$ANDROID_HOME/tools/bin/sdkmanager"
+          ln -sf "$ANDROID_HOME"/cmdline-tools/latest/bin/{sdkmanager,avdmanager} "$ANDROID_HOME/tools/bin/"
           ls "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
       - run: buildozer android debug
         env:
