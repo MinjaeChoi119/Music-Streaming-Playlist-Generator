@@ -83,3 +83,9 @@ def test_share_page_reads_what_the_app_writes():
 def test_shortening_falls_back_to_the_long_link(monkeypatch, reply, expected):
     monkeypatch.setattr(requests, "get", lambda *a, **k: reply)
     assert links.shorten("long") == expected
+
+
+def test_title_covers_use_the_small_image(monkeypatch):
+    monkeypatch.setattr(requests, "get", lambda *a, **k: Reply(
+        '{"SONGCONTENTS":[{"ALBUMID":"9","ALBUMIMG":"https://x/9.jpg/melon/resize/40"},{"ALBUMID":"","ALBUMIMG":""}]}'))
+    assert melon.title_covers("곡") == {"9": "https://x/9.jpg/melon/resize/120"}

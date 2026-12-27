@@ -120,7 +120,7 @@ class SearchScreen(Screen):
 
     @mainthread
     def _show_songs(self, query, songs):
-        self.manager.get_screen("songs").show(query, songs)
+        self.manager.get_screen("songs").load_title(query, songs)
         App.get_running_app().open_screen("songs")
 
     @mainthread
@@ -151,12 +151,17 @@ class SongsScreen(Screen):
         self.ids.rv.scroll_y = 1
         self.refresh()
 
+    def load_title(self, title, songs):
+        self.show(title, songs)
+        threading.Thread(target=self._load_covers, args=(self.job, lambda: [melon.title_covers(title)]),
+                         daemon=True).start()
+
     def load_artist(self, artist_id, name):
         self.show(name, [])
         self.status = "곡을 불러오는 중이에요"
         job = self.job
         threading.Thread(target=self._load_songs, args=(job, artist_id), daemon=True).start()
-        threading.Thread(target=self._load_covers, args=(job, artist_id), daemon=True).start()
+        threading.Thread(target=self._load_covers, args=(job, lambda: melon.album_covers(artist_id)), daemon=True).start()
 
     def _load_songs(self, job, artist_id):
         try:
@@ -168,10 +173,10 @@ class SongsScreen(Screen):
             return self._finish(job, str(e))
         self._finish(job, "")
 
-    def _load_covers(self, job, artist_id):
+    def _load_covers(self, job, find):
         # 표지는 없어도 곡을 고를 수 있으므로 실패해도 넘어갑니다.
         try:
-            for page in melon.album_covers(artist_id):
+            for page in find():
                 if job != self.job:
                     return
                 self._add_covers(job, page)

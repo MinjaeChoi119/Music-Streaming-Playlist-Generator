@@ -97,6 +97,16 @@ def parse_covers(html):
     return covers
 
 
+def title_covers(title):
+    """Return {album_id: image_url} for the top matches of a title search."""
+    try:
+        found = _get("/search/keyword/index.json", query=title).json()
+    except ValueError as e:
+        raise MelonError("멜론의 답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.") from e
+    return {str(s["ALBUMID"]): re.sub(r"/resize/\d+.*$", "/resize/120", s["ALBUMIMG"])
+            for s in found.get("SONGCONTENTS") or [] if s.get("ALBUMID") and s.get("ALBUMIMG")}
+
+
 def album_covers(artist_id):
     """Yield {album_id: image_url} one page at a time."""
     start = 1
