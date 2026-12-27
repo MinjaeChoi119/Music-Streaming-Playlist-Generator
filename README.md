@@ -8,20 +8,24 @@ Kivy app packaged for Android. Written in 2024 for an HCI course at Hanyang Univ
 | --- | --- | --- | --- | --- |
 | ![](image1.png) | ![](image2.png) | ![](image3.png) | ![](image4.png) | ![](image5.png) |
 
-## 2.0 (December 2026)
+## Two years later, an update (2.0, December 2026)
 
-People were still using the app two years later, so I went back through the survey answers and blog comments and updated it. The 2.0 code was written with AI (Claude) and is on the [`app-2.0`](https://github.com/MinjaeChoi119/Music-Streaming-Playlist-Generator/tree/app-2.0) branch. This branch keeps the 2024 version, and the rest of this README describes it.
+I made this for one course in 2024 and didn't expect anyone to still be using it. People kept coming, though. The blog it's posted on has had about 5,400 views since April 2024, with new views every month through December 2026. In April 2026 someone left a comment asking if the app could still be used, because the artist search gave them an error.
+
+So I read through the survey answers and comments and updated the app. The 2.0 code was written with AI (Claude) and is on the [`app-2.0`](https://github.com/MinjaeChoi119/Music-Streaming-Playlist-Generator/tree/app-2.0) branch. This branch keeps the 2024 version (1.2), and the rest of this README describes 1.2.
 
 | Search | Pick songs | Playlist | Share |
 | --- | --- | --- | --- |
 | ![](docs/screens/search.png) | ![](docs/screens/songs.png) | ![](docs/screens/playlist.png) | ![](docs/screens/share.png) |
 
 - One share link and QR code, even when a song repeats
-- Song title search and album covers
-- Songs can be reordered or removed one at a time
+- Search by song title, and album covers
+- Drag songs to reorder them, or remove them one at a time
+- Songs load in the background. In 1.2 the screen froze until the whole list was in.
+- Fixed a second playlist showing short links from the first one
 - is.gd instead of TinyURL, which now puts a waiting page in front of links made through its old API
 
-The new APK is in the [blog post](https://siemarbas.tistory.com/3).
+The 2.0 APK is in the [blog post](https://siemarbas.tistory.com/3).
 
 ## Why
 
@@ -43,7 +47,7 @@ Duplicates are the awkward case. The Android Melon player won't take the same so
 
 Every link on the URL screen is a button that opens Melon directly. There's also a shortener pass that runs all of them through TinyURL and drops the result into one popup with a copy-all button, which is what you actually paste when you hand the playlist to someone.
 
-Artist lookup, song paging and shortening each run on a worker thread with a callback, so the UI stays responsive while Melon is being paged. The `사용법` button in the corner opens the five screens above as an in-app walkthrough.
+Artist lookup and shortening run on worker threads. Song paging does not, so the screen freezes until the whole list is in. The `사용법` button in the corner opens the five screens above as an in-app walkthrough.
 
 ## Files
 
@@ -57,10 +61,10 @@ Artist lookup, song paging and shortening each run on a worker thread with a cal
 
 ## User study
 
-23 people, recruited through two blog posts that each carried their own Google Form:
+This was done in 2024 with the first version of the app. 23 people, recruited through two blog posts that each carried their own Google Form:
 
 - [멜론 원클릭 스트리밍 링크 쉽게 만들기](https://siemarbas.tistory.com/2) — a written walkthrough of the existing manual method
-- [멜론 원클릭 스트리밍 앱](https://siemarbas.tistory.com/3) — the APK
+- [멜론 원클릭 스트리밍 앱](https://siemarbas.tistory.com/3) — the app
 
 87% had used a Melon one-click link before. Everyone answered both surveys with the order counterbalanced: 56.5% did the manual method first, 43.5% started with the app.
 
