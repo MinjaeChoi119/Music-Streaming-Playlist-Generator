@@ -1,7 +1,7 @@
 """Builds the Melon links and the single share link."""
 import requests
 
-SHARE_PAGE = "https://minjaechoi119.github.io/Music-Streaming-Playlist-Generator/"
+SHARE_PAGE = "https://siemarbas.github.io/oneclick/"
 MOBILE = "melonapp://play?menuid=0&ctype=1&cid="
 PC = "melonapp://play/?cType=1&menuId=1000002721&cList="
 _DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz"

@@ -1,7 +1,7 @@
 [app]
 title = OneClick
 package.name = oneclick
-package.domain = io.github.minjaechoi119
+package.domain = io.github.siemarbas
 source.dir = .
 source.include_exts = py,kv,ttf,txt
 source.exclude_dirs = tests,docs,bin,.github
